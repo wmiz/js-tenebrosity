@@ -176,7 +176,7 @@
         "type": "announcement-bar",
         "settings": {
           "icon_label": "bolt",
-          "text": "<p>Welcome to Jupiter Speakers</p>",
+          "text": "<p><strong>Black Friday — 10% Off with BF10 | Ends Dec. 1</strong></p>",
           "alignment": "center",
           "size": "regular",
           "button_label": "",
@@ -1346,12 +1346,12 @@
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
         "disabled": true,
         "settings": {
+          "greeting_message": "👋 Hi, message us with any questions. We're happy to help!",
           "button_color": "#000000",
           "button_icon": "chat_bubble",
           "button_text": "chat_with_us",
           "button_horizontal_position": "bottom_right",
-          "button_vertical_position": "lowest",
-          "greeting_message": "👋 Hi, message us with any questions. We're happy to help!"
+          "button_vertical_position": "lowest"
         }
       },
       "14060646107696862457": {
