@@ -852,7 +852,7 @@
         "type": "header-centered__top-bar",
         "settings": {
           "show_social_icons": false,
-          "text": "<h3><strong>The most authentic to vintage </strong>American<strong> Speakers</strong></h3>",
+          "text": "<h3><strong>The most authentic to Vintage American Speakers</strong></h3>",
           "show_locale_selector": true,
           "show_currency_selector": true,
           "font": "open_sans_n6",
