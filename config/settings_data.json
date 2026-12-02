@@ -176,7 +176,7 @@
         "type": "announcement-bar",
         "settings": {
           "icon_label": "bolt",
-          "text": "<p><strong>Black Friday — 10% Off with BF10 | Ends Dec. 1</strong></p>",
+          "text": "<p><strong>Welcome to Jupiter Speakers</strong></p>",
           "alignment": "center",
           "size": "regular",
           "button_label": "",
