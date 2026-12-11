@@ -2646,5 +2646,28 @@
         "info": "64 x 64px required"
       }
     ]
+  },
+  {
+    "name": "reCAPTCHA",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Google reCAPTCHA Configuration"
+      },
+      {
+        "type": "text",
+        "id": "recaptcha_site_key",
+        "label": "reCAPTCHA Site Key",
+        "info": "Enter your Google reCAPTCHA site key. Get one from [Google reCAPTCHA](https://www.google.com/recaptcha/admin)",
+        "default": "6LfamvgrAAAAAI6aVWYYBa2A1PvFqh6K_zc6B6Io"
+      },
+      {
+        "type": "checkbox",
+        "id": "recaptcha_enabled",
+        "label": "Enable reCAPTCHA",
+        "default": true,
+        "info": "Enable or disable reCAPTCHA verification on contact forms"
+      }
+    ]
   }
 ]

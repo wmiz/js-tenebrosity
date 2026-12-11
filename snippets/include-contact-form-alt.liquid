@@ -14,7 +14,7 @@
                 }
               
                 .contact-container {
-                  width: 600px;
+                  max-width: 600px;
                   margin: 40px auto;
                   padding: 20px;
                 }
@@ -99,43 +99,121 @@
                     <textarea id="message" name="message" rows="5" required placeholder="Your message"></textarea>
                   </div>
               
+                  {% if settings.recaptcha_enabled %}
+                    <!-- Insert reCAPTCHA widget in your form -->
+                    <div class="form-group">
+                      <div class="g-recaptcha" data-sitekey="{{ settings.recaptcha_site_key }}"></div>
+                    </div>
+                  {% endif %}
+
                   <div class="form-group">
                     <button type="submit" class="btn">Send</button>
                   </div>
                 </form>
               </div>
               
+              {% if settings.recaptcha_enabled %}
+                <script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>
+              {% endif %}
+
               <script defer>
                 function submitForm(form) {
+                  // Check if reCAPTCHA is enabled
+                  const recaptchaEnabled = {{ settings.recaptcha_enabled | json }};
+
+                  if (recaptchaEnabled) {
+                    // Check if reCAPTCHA Enterprise is loaded
+                    if (typeof grecaptcha === 'undefined' || typeof grecaptcha.enterprise === 'undefined') {
+                      alert('reCAPTCHA is still loading. Please wait a moment and try again.');
+                      return;
+                    }
+
+                    const recaptchaResponse = grecaptcha.enterprise.getResponse();
+
+                    if (!recaptchaResponse) {
+                      alert('Please verify that you are not a robot.');
+                      return;
+                    }
+                  }
+
                   // Get form data as key-value pairs using FormData
                   const data = Object.fromEntries(new FormData(form));
-              
+
                   // Extract values by input names (NOT by array indices)
                   const name = data.name;
                   const email = data.email;
                   const subject = data.subject;  // Matches select name="subject"
                   const text = data.message;     // Matches textarea name="message"
-              
-                  console.log('Submitting:', { name, email, subject, text });
-              
+
+                  // Validate required fields
+                  if (!name || !email || !text) {
+                    alert('Please fill in all required fields.');
+                    return;
+                  }
+
+                  // Show loading state
+                  const submitButton = form.querySelector('button[type="submit"]');
+                  const originalButtonText = submitButton.textContent;
+                  submitButton.textContent = 'Sending...';
+                  submitButton.disabled = true;
+
                   let xhr = new XMLHttpRequest();
-                  xhr.open("POST", "https://support.wgsusa.com/contact_osticket/ticket", true);
+                  xhr.open("POST", "https://osticketcontact-production.up.railway.app/contact_osticket_dev/ticket", true);
                   xhr.setRequestHeader('Content-Type', 'application/json');
+
                   xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4) {
-                      if (xhr.responseText == "completed") {
-                        document.querySelector(".contact__form-success").style.display = "block";
-                        form.reset();
+                      // Reset button state
+                      submitButton.textContent = originalButtonText;
+                      submitButton.disabled = false;
+
+                      if (xhr.status === 200) {
+                        if (xhr.responseText == "completed") {
+                          document.querySelector(".contact__form-success").style.display = "block";
+                          form.reset();
+                          if (recaptchaEnabled && typeof grecaptcha !== 'undefined' && typeof grecaptcha.enterprise !== 'undefined') {
+                            grecaptcha.enterprise.reset(); // Reset captcha
+                          }
+                        } else {
+                          alert('There was an error submitting your form. Please try again.');
+                          if (recaptchaEnabled && typeof grecaptcha !== 'undefined' && typeof grecaptcha.enterprise !== 'undefined') {
+                            grecaptcha.enterprise.reset(); // Reset captcha
+                          }
+                        }
+                      } else if (xhr.status === 403) {
+                        console.error('403 Forbidden - reCAPTCHA validation failed');
+                        console.error('Response:', xhr.responseText);
+                        console.error('Status:', xhr.status);
+                        alert('Access denied. This may be due to reCAPTCHA configuration issues. Please contact support if this persists.');
+                        if (recaptchaEnabled && typeof grecaptcha !== 'undefined' && typeof grecaptcha.enterprise !== 'undefined') {
+                          grecaptcha.enterprise.reset(); // Reset captcha
+                        }
+                      } else {
+                        console.error('HTTP Error:', xhr.status, xhr.statusText);
+                        console.error('Response:', xhr.responseText);
+                        alert('Network error. Please check your connection and try again.');
+                        if (recaptchaEnabled && typeof grecaptcha !== 'undefined' && typeof grecaptcha.enterprise !== 'undefined') {
+                          grecaptcha.enterprise.reset(); // Reset captcha
+                        }
                       }
                     }
-                  }
-                  xhr.send(JSON.stringify({
+                  };
+
+                  // Prepare data object
+                  let payload = {
                     name: name,
                     email: email,
                     topicId: subject,  // Changed from 'subject' to match API expectation
                     message: text,
                     store: "Jupiter Support"
-                  }));
+                  };
+
+                  // Add reCAPTCHA token if enabled
+                  if (recaptchaEnabled && typeof grecaptcha !== 'undefined' && typeof grecaptcha.enterprise !== 'undefined') {
+                    payload.recaptchaToken = grecaptcha.enterprise.getResponse();
+                  }
+
+                  xhr.send(JSON.stringify(payload));
                 }
               </script>
               
